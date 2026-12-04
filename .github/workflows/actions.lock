@@ -11,6 +11,7 @@ workflows:
     '.github/workflows/security.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020'
+        - 'cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6'
 dependencies:
     'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1':
         ref: 'v7.0.1'
@@ -32,6 +33,11 @@ dependencies:
         commit: 'sha1-49933ea5288caeca8642d1e84afbd3f7d6820020'
         owner_id: 44036562
         repo_id: 189476904
+    'cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6':
+        ref: 'v0.0.41'
+        commit: 'sha1-2bc31a18949a77cd5f5bd452f24f00fbb507cdf6'
+        owner_id: 282334600
+        repo_id: 1231431279
     'cloudflare/wrangler-action@v4':
         ref: 'v4'
         commit: 'sha1-953926a2e2182532811c01a25e53647d93bf07c0'
