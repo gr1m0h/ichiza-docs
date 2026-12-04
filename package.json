@@ -29,7 +29,7 @@
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
     "typescript": "5.9.3",
-    "wrangler": "4.169.1",
+    "wrangler": "4.170.0",
     "braces": "npm:@bleedingdev/braces@3.0.4"
   },
   "browserslist": {
