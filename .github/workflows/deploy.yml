@@ -13,9 +13,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment: production
+    environment: build
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      wrangler-version: ${{ steps.bundle.outputs.wrangler-version }}
     steps:
       - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
         with:
@@ -30,8 +33,41 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Package the static site for deployment
+        id: bundle
+        run: |
+          tar -cf docs-site.tar build wrangler.jsonc
+          version=$(node -p "require('./package-lock.json').packages['node_modules/wrangler'].version")
+          printf 'wrangler-version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the deployment bundle
+        id: upload
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: docs-site-${{ github.run_attempt }}
+          path: docs-site.tar
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
+        with:
+          enable-html-report: 'false'
+          enable-attestation-artifact: 'false'
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+      - run: tar -xf docs-site.tar
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.23.0"
       - name: Deploy to Cloudflare Workers
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: ${{ needs.build.outputs.wrangler-version }}
