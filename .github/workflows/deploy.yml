@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: "24.24.0"
+          node-version: "26.15.0"
           cache: npm
       - run: npm ci
       - run: npm run build
@@ -64,7 +64,7 @@ jobs:
       - run: tar -xf docs-site.tar
       - uses: actions/setup-node@v4
         with:
-          node-version: "24.24.0"
+          node-version: "26.15.0"
       - name: Deploy to Cloudflare Workers
         uses: cloudflare/wrangler-action@v4
         with:
